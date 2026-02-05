@@ -7,10 +7,10 @@ export interface InventoryItems {
   fields: {
     sku?: string;
     name?: string;
-    category?: 'elektronik' | 'zubehoer' | 'moebel' | 'bueromaterial';
+    category?: string;
     quantity?: number;
     min_stock?: number;
-    location?: 'a1_01' | 'a1_05' | 'b2_15' | 'c3_08' | 'd1_22' | 'e4_10';
+    location?: string;
   };
 }
 

@@ -9,6 +9,8 @@ import {
   Edit2,
   Trash2,
   Loader2,
+  Settings,
+  X,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,24 +43,9 @@ import { Label } from "@/components/ui/label";
 import { LivingAppsService } from "@/services/livingAppsService";
 import type { InventoryItems, CreateInventoryItems } from "@/types/app";
 
-const categoryMap: Record<string, string> = {
-  elektronik: "Elektronik",
-  zubehoer: "Zubehör",
-  moebel: "Möbel",
-  bueromaterial: "Büromaterial",
-};
-
-const locationMap: Record<string, string> = {
-  a1_01: "A1-01",
-  a1_05: "A1-05",
-  b2_15: "B2-15",
-  c3_08: "C3-08",
-  d1_22: "D1-22",
-  e4_10: "E4-10",
-};
-
-const categories = Object.entries(categoryMap);
-const locations = Object.entries(locationMap);
+// Default categories and locations - will be extended by user entries
+const defaultCategories = ["Elektronik", "Zubehör", "Möbel", "Büromaterial"];
+const defaultLocations = ["A1-01", "A1-05", "B2-15", "C3-08", "D1-22", "E4-10"];
 
 export default function Dashboard() {
   const [items, setItems] = useState<InventoryItems[]>([]);
@@ -67,8 +54,22 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [settingsDialogOpen, setSettingsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItems | null>(null);
   const [itemToDelete, setItemToDelete] = useState<InventoryItems | null>(null);
+
+  // Custom categories and locations (stored in localStorage)
+  const [customCategories, setCustomCategories] = useState<string[]>(() => {
+    const saved = localStorage.getItem("warehouse_categories");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [customLocations, setCustomLocations] = useState<string[]>(() => {
+    const saved = localStorage.getItem("warehouse_locations");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [newCategory, setNewCategory] = useState("");
+  const [newLocation, setNewLocation] = useState("");
+
   const [formData, setFormData] = useState<CreateInventoryItems>({
     sku: "",
     name: "",
@@ -77,6 +78,10 @@ export default function Dashboard() {
     min_stock: 0,
     location: undefined,
   });
+
+  // Combine default and custom categories/locations
+  const allCategories = [...new Set([...defaultCategories, ...customCategories])];
+  const allLocations = [...new Set([...defaultLocations, ...customLocations])];
 
   useEffect(() => {
     loadItems();
@@ -94,10 +99,41 @@ export default function Dashboard() {
     }
   };
 
+  // Save custom categories/locations to localStorage
+  useEffect(() => {
+    localStorage.setItem("warehouse_categories", JSON.stringify(customCategories));
+  }, [customCategories]);
+
+  useEffect(() => {
+    localStorage.setItem("warehouse_locations", JSON.stringify(customLocations));
+  }, [customLocations]);
+
+  const addCategory = () => {
+    if (newCategory.trim() && !allCategories.includes(newCategory.trim())) {
+      setCustomCategories([...customCategories, newCategory.trim()]);
+      setNewCategory("");
+    }
+  };
+
+  const removeCategory = (cat: string) => {
+    setCustomCategories(customCategories.filter((c) => c !== cat));
+  };
+
+  const addLocation = () => {
+    if (newLocation.trim() && !allLocations.includes(newLocation.trim())) {
+      setCustomLocations([...customLocations, newLocation.trim()]);
+      setNewLocation("");
+    }
+  };
+
+  const removeLocation = (loc: string) => {
+    setCustomLocations(customLocations.filter((l) => l !== loc));
+  };
+
   const filteredItems = items.filter((item) => {
     const name = item.fields.name?.toLowerCase() || "";
     const sku = item.fields.sku?.toLowerCase() || "";
-    const category = categoryMap[item.fields.category || ""]?.toLowerCase() || "";
+    const category = item.fields.category?.toLowerCase() || "";
     const searchLower = search.toLowerCase();
     return (
       name.includes(searchLower) ||
@@ -223,10 +259,16 @@ export default function Dashboard() {
               Übersicht und Verwaltung Ihres Lagerbestands
             </p>
           </div>
-          <Button onClick={openNewDialog}>
-            <Plus className="size-4" />
-            Artikel hinzufügen
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setSettingsDialogOpen(true)}>
+              <Settings className="size-4" />
+              Einstellungen
+            </Button>
+            <Button onClick={openNewDialog}>
+              <Plus className="size-4" />
+              Artikel hinzufügen
+            </Button>
+          </div>
         </div>
 
         {/* Stats Cards */}
@@ -328,8 +370,7 @@ export default function Dashboard() {
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary">
-                        {categoryMap[item.fields.category || ""] ||
-                          item.fields.category}
+                        {item.fields.category || "-"}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
@@ -341,8 +382,7 @@ export default function Dashboard() {
                       </Badge>
                     </TableCell>
                     <TableCell className="font-mono">
-                      {locationMap[item.fields.location || ""] ||
-                        item.fields.location}
+                      {item.fields.location || "-"}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
@@ -420,11 +460,11 @@ export default function Dashboard() {
               <div className="grid gap-2">
                 <Label htmlFor="category">Kategorie</Label>
                 <Select
-                  value={formData.category}
+                  value={formData.category || ""}
                   onValueChange={(value) =>
                     setFormData({
                       ...formData,
-                      category: value as CreateInventoryItems["category"],
+                      category: value,
                     })
                   }
                 >
@@ -432,9 +472,9 @@ export default function Dashboard() {
                     <SelectValue placeholder="Kategorie wählen" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.map(([key, label]) => (
-                      <SelectItem key={key} value={key}>
-                        {label}
+                    {allCategories.map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {cat}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -473,11 +513,11 @@ export default function Dashboard() {
               <div className="grid gap-2">
                 <Label htmlFor="location">Lagerplatz</Label>
                 <Select
-                  value={formData.location}
+                  value={formData.location || ""}
                   onValueChange={(value) =>
                     setFormData({
                       ...formData,
-                      location: value as CreateInventoryItems["location"],
+                      location: value,
                     })
                   }
                 >
@@ -485,9 +525,9 @@ export default function Dashboard() {
                     <SelectValue placeholder="Lagerplatz wählen" />
                   </SelectTrigger>
                   <SelectContent>
-                    {locations.map(([key, label]) => (
-                      <SelectItem key={key} value={key}>
-                        {label}
+                    {allLocations.map((loc) => (
+                      <SelectItem key={loc} value={loc}>
+                        {loc}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -531,6 +571,102 @@ export default function Dashboard() {
               >
                 {saving && <Loader2 className="size-4 animate-spin" />}
                 Löschen
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Settings Dialog */}
+        <Dialog open={settingsDialogOpen} onOpenChange={setSettingsDialogOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Einstellungen</DialogTitle>
+              <DialogDescription>
+                Verwalten Sie Kategorien und Lagerplätze für Ihr Lagersystem
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-6 py-4">
+              {/* Categories Section */}
+              <div className="space-y-3">
+                <Label className="text-base font-semibold">Kategorien</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value)}
+                    placeholder="Neue Kategorie..."
+                    onKeyDown={(e) => e.key === "Enter" && addCategory()}
+                  />
+                  <Button onClick={addCategory} disabled={!newCategory.trim()}>
+                    <Plus className="size-4" />
+                    Hinzufügen
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {allCategories.map((cat) => (
+                    <Badge
+                      key={cat}
+                      variant="secondary"
+                      className="py-1.5 px-3 text-sm"
+                    >
+                      {cat}
+                      {customCategories.includes(cat) && (
+                        <button
+                          onClick={() => removeCategory(cat)}
+                          className="ml-2 hover:text-destructive"
+                        >
+                          <X className="size-3" />
+                        </button>
+                      )}
+                    </Badge>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Standard-Kategorien können nicht gelöscht werden
+                </p>
+              </div>
+
+              {/* Locations Section */}
+              <div className="space-y-3">
+                <Label className="text-base font-semibold">Lagerplätze</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={newLocation}
+                    onChange={(e) => setNewLocation(e.target.value)}
+                    placeholder="Neuer Lagerplatz (z.B. F5-12)..."
+                    onKeyDown={(e) => e.key === "Enter" && addLocation()}
+                  />
+                  <Button onClick={addLocation} disabled={!newLocation.trim()}>
+                    <Plus className="size-4" />
+                    Hinzufügen
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {allLocations.map((loc) => (
+                    <Badge
+                      key={loc}
+                      variant="outline"
+                      className="py-1.5 px-3 text-sm font-mono"
+                    >
+                      {loc}
+                      {customLocations.includes(loc) && (
+                        <button
+                          onClick={() => removeLocation(loc)}
+                          className="ml-2 hover:text-destructive"
+                        >
+                          <X className="size-3" />
+                        </button>
+                      )}
+                    </Badge>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Standard-Lagerplätze können nicht gelöscht werden
+                </p>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={() => setSettingsDialogOpen(false)}>
+                Fertig
               </Button>
             </DialogFooter>
           </DialogContent>
