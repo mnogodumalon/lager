@@ -1,0 +1,123 @@
+{
+  "appgroup_id": null,
+  "appgroup_name": "Auto-Generated",
+  "apps": {
+    "inventory_items": {
+      "app_id": "69848111d3783396cd948e06",
+      "name": "Inventory Items",
+      "controls": {
+        "sku": {
+          "identifier": "sku",
+          "label": "SKU",
+          "type": "string",
+          "subtype": "text",
+          "fulltype": "string/text",
+          "description": "A string value not longer than 4000 characters (or `null`).",
+          "required": true,
+          "in_list": true,
+          "in_mobile_list": true,
+          "in_text": false,
+          "in_structured_search": false,
+          "in_fulltext_search": true,
+          "in_expert_search": true
+        },
+        "name": {
+          "identifier": "name",
+          "label": "Artikelname",
+          "type": "string",
+          "subtype": "text",
+          "fulltype": "string/text",
+          "description": "A string value not longer than 4000 characters (or `null`).",
+          "required": true,
+          "in_list": true,
+          "in_mobile_list": true,
+          "in_text": false,
+          "in_structured_search": false,
+          "in_fulltext_search": true,
+          "in_expert_search": true
+        },
+        "category": {
+          "identifier": "category",
+          "label": "Kategorie",
+          "type": "lookup",
+          "subtype": "select",
+          "fulltype": "lookup/select",
+          "description": "One selected option of multiple available options (or `null`).\n\nThe available options are defined in the `lookup_data` attribute of this control's LivingApp.\n\nThe field value will be the key in this `lookup_data` attribute or `null`.",
+          "required": true,
+          "in_list": true,
+          "in_mobile_list": true,
+          "in_text": false,
+          "in_structured_search": false,
+          "in_fulltext_search": true,
+          "in_expert_search": true,
+          "lookup_data": {
+            "elektronik": "Elektronik",
+            "zubehoer": "Zubeh\u00f6r",
+            "moebel": "M\u00f6bel",
+            "bueromaterial": "B\u00fcromaterial"
+          }
+        },
+        "quantity": {
+          "identifier": "quantity",
+          "label": "Menge",
+          "type": "number",
+          "subtype": null,
+          "fulltype": "number",
+          "description": "A decimal number value (or `null`).",
+          "required": true,
+          "in_list": true,
+          "in_mobile_list": true,
+          "in_text": false,
+          "in_structured_search": false,
+          "in_fulltext_search": true,
+          "in_expert_search": true,
+          "precision": null
+        },
+        "min_stock": {
+          "identifier": "min_stock",
+          "label": "Mindestbestand",
+          "type": "number",
+          "subtype": null,
+          "fulltype": "number",
+          "description": "A decimal number value (or `null`).",
+          "required": true,
+          "in_list": false,
+          "in_mobile_list": false,
+          "in_text": false,
+          "in_structured_search": false,
+          "in_fulltext_search": false,
+          "in_expert_search": true,
+          "precision": null
+        },
+        "location": {
+          "identifier": "location",
+          "label": "Lagerplatz",
+          "type": "lookup",
+          "subtype": "select",
+          "fulltype": "lookup/select",
+          "description": "One selected option of multiple available options (or `null`).\n\nThe available options are defined in the `lookup_data` attribute of this control's LivingApp.\n\nThe field value will be the key in this `lookup_data` attribute or `null`.",
+          "required": true,
+          "in_list": true,
+          "in_mobile_list": true,
+          "in_text": false,
+          "in_structured_search": false,
+          "in_fulltext_search": true,
+          "in_expert_search": true,
+          "lookup_data": {
+            "a1_01": "A1-01",
+            "a1_05": "A1-05",
+            "b2_15": "B2-15",
+            "c3_08": "C3-08",
+            "d1_22": "D1-22",
+            "e4_10": "E4-10"
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "apps_list": [
+      "Inventory Items"
+    ]
+  }
+}
